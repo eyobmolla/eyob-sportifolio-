@@ -1,0 +1,21 @@
+{
+  "name": "eyob-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eyob — Futuristic Full-Stack Developer Portfolio (Public Frontend, Admin Dashboard, and Shared Express Backend)",
+  "scripts": {
+    "dev:public": "npm --prefix frontend/public run dev",
+    "dev:admin": "npm --prefix frontend/admin run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend run start",
+    "build:public": "npm --prefix frontend/public run build",
+    "build:admin": "npm --prefix frontend/admin run build",
+    "build": "npm run build:public && npm run build:admin",
+    "preview:public": "npm --prefix frontend/public run preview",
+    "preview:admin": "npm --prefix frontend/admin run preview",
+    "install:public": "npm --prefix frontend/public install",
+    "install:admin": "npm --prefix frontend/admin install",
+    "install:backend": "npm --prefix backend install",
+    "install:all": "npm run install:public && npm run install:admin && npm run install:backend"
+  }
+}
