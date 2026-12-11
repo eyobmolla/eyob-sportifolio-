@@ -11,12 +11,18 @@ export default function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
   const [navigationNotice, setNavigationNotice] = useState('');
 
-  const handleSectionNavigate = (sectionId, sectionName) => {
+  const handleViewProjects = () => {
+    setNavigationNotice('');
+    scrollToSection(HERO_DATA.actions.projects.targetId, prefersReducedMotion);
+  };
+
+  const handleContact = () => {
+    const sectionId = HERO_DATA.actions.contact.targetId;
     const result = scrollToSection(sectionId, prefersReducedMotion);
     setNavigationNotice(
       result.found
-        ? `Scrolled to #${sectionId} — ${sectionName} section will be implemented in a later phase.`
-        : `Target #${sectionId} ready — ${sectionName} section will be implemented in a later phase.`
+        ? `Scrolled to #${sectionId} — Contact section will be implemented in a later phase.`
+        : `Target #${sectionId} ready — Contact section will be implemented in a later phase.`
     );
   };
 
@@ -61,12 +67,8 @@ export default function HeroSection() {
             itemVariants={itemVariants}
             navigationNotice={navigationNotice}
             onDismissNotice={() => setNavigationNotice('')}
-            onViewProjects={() =>
-              handleSectionNavigate(HERO_DATA.actions.projects.targetId, 'Projects')
-            }
-            onContact={() =>
-              handleSectionNavigate(HERO_DATA.actions.contact.targetId, 'Contact')
-            }
+            onViewProjects={handleViewProjects}
+            onContact={handleContact}
           />
         </div>
 
