@@ -1,14 +1,37 @@
 import { motion } from 'motion/react';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
+function DefaultArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      className="relative z-10 h-4 w-4 text-cyan-300 transition-transform duration-300 group-hover:translate-x-1"
+    >
+      <path
+        d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function GlowButton({
   children,
   onClick,
   disabled = false,
   type = 'button',
+  variant = 'primary',
+  icon,
   className = '',
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const isPrimary = variant === 'primary';
+  const renderedIcon = icon === undefined ? <DefaultArrowIcon /> : icon;
 
   return (
     <motion.button
@@ -23,17 +46,31 @@ export default function GlowButton({
       {/* Ambient outer gradient aura */}
       <span
         aria-hidden="true"
-        className="absolute -inset-1 rounded-full bg-gradient-to-r from-violet-600/50 via-indigo-500/45 to-cyan-500/50 opacity-60 blur-lg transition-opacity duration-300 group-hover:opacity-100"
+        className={
+          isPrimary
+            ? 'absolute -inset-1 rounded-full bg-gradient-to-r from-violet-600/50 via-indigo-500/45 to-cyan-500/50 opacity-60 blur-lg transition-opacity duration-300 group-hover:opacity-100'
+            : 'absolute -inset-1 rounded-full bg-gradient-to-r from-violet-600/35 via-indigo-500/30 to-cyan-500/35 opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-75'
+        }
       />
 
-      {/* Gradient border shell */}
+      {/* Border shell */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 via-indigo-400 to-cyan-400 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+        className={
+          isPrimary
+            ? 'absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 via-indigo-400 to-cyan-400 opacity-85 transition-opacity duration-300 group-hover:opacity-100'
+            : 'absolute inset-0 rounded-full bg-gradient-to-r from-white/20 via-violet-400/35 to-cyan-400/35 opacity-80 transition-opacity duration-300 group-hover:from-violet-400/80 group-hover:via-indigo-400/80 group-hover:to-cyan-400/80 group-hover:opacity-100'
+        }
       />
 
       {/* Inner glass pill surface */}
-      <span className="relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[#090913]/95 px-7 py-3.5 text-xs font-semibold tracking-[0.2em] text-white uppercase backdrop-blur-md transition-colors duration-300 group-hover:bg-[#0e0f1e]/90 sm:px-9 sm:py-4 sm:text-sm">
+      <span
+        className={`relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full px-7 py-3.5 text-xs font-semibold tracking-[0.2em] text-white uppercase backdrop-blur-md transition-colors duration-300 sm:px-8 sm:py-4 sm:text-sm ${
+          isPrimary
+            ? 'bg-[#090913]/95 group-hover:bg-[#0e0f1e]/90'
+            : 'bg-[#070811]/95 text-zinc-100 group-hover:bg-[#0d0f1d]/90'
+        }`}
+      >
         {/* Subtle hover sheen */}
         {!prefersReducedMotion && (
           <span
@@ -43,21 +80,7 @@ export default function GlowButton({
         )}
 
         <span className="relative z-10">{children}</span>
-
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 20 20"
-          fill="none"
-          className="relative z-10 h-4 w-4 text-cyan-300 transition-transform duration-300 group-hover:translate-x-1"
-        >
-          <path
-            d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        {renderedIcon}
       </span>
     </motion.button>
   );
