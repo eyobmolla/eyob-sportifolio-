@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import AboutSection from '../sections/AboutSection.jsx';
 import HeroSection from '../sections/HeroSection.jsx';
 import { SECTION_IDS } from '../utils/scrollToSection.js';
 
@@ -11,8 +12,9 @@ export default function PortfolioHome() {
       className="min-h-[100dvh] w-full overflow-x-hidden bg-[#030307] text-zinc-100"
     >
       <HeroSection />
+      <AboutSection />
 
-      {/* Future phases will mount About, Skills, Projects, Contact, Terminal, and Footer sections here */}
+      {/* Future phases will mount Skills, Projects, Contact, Terminal, and Footer sections here */}
       <div id={SECTION_IDS.PROJECTS} aria-hidden="true" className="scroll-mt-16" />
       <div id={SECTION_IDS.CONTACT} aria-hidden="true" className="scroll-mt-16" />
     </motion.main>
