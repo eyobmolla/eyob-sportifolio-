@@ -4,6 +4,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 export default function SectionHeader({
   eyebrow,
   title,
+  subtitle,
   align = 'left',
   className = '',
 }) {
@@ -39,6 +40,12 @@ export default function SectionHeader({
         aria-hidden="true"
         className="mt-4 h-[2px] w-20 rounded-full bg-gradient-to-r from-violet-500 via-indigo-400 to-cyan-400"
       />
+
+      {subtitle && (
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-300/90 sm:text-base">
+          {subtitle}
+        </p>
+      )}
     </motion.div>
   );
 }
