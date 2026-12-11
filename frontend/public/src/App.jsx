@@ -1,10 +1,22 @@
+import { useState } from 'react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
+import IntroScreen from './sections/IntroScreen.jsx';
+import PortfolioHome from './pages/PortfolioHome.jsx';
+
 export default function App() {
+  const [hasEntered, setHasEntered] = useState(false);
+
   return (
-    <main className="min-h-screen bg-black text-white flex items-center justify-center p-6">
-      <div className="text-center space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Eyob Portfolio</h1>
-        <p className="text-sm text-zinc-400">Public frontend architecture initialized.</p>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-[100dvh] w-full overflow-x-hidden bg-[#030307] text-zinc-100">
+        <AnimatePresence mode="wait">
+          {!hasEntered ? (
+            <IntroScreen key="intro" onEnter={() => setHasEntered(true)} />
+          ) : (
+            <PortfolioHome key="portfolio-home" />
+          )}
+        </AnimatePresence>
       </div>
-    </main>
+    </MotionConfig>
   );
 }
