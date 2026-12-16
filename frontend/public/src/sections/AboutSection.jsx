@@ -1,34 +1,42 @@
-import { motion } from 'motion/react';
-import AboutCard from '../components/about/AboutCard.jsx';
-import AboutNarrative from '../components/about/AboutNarrative.jsx';
+import { Download } from 'lucide-react';
 import SectionHeader from '../components/ui/SectionHeader.jsx';
-import { ABOUT_DATA } from '../data/aboutData.js';
-import { useReducedMotion } from '../hooks/useReducedMotion.js';
+import AboutNarrative from '../components/about/AboutNarrative.jsx';
+import { usePortfolio } from '../context/PortfolioContext.jsx';
+import { RESUME_SUMMARY } from '../data/portfolioExtrasData.js';
 import { SECTION_IDS } from '../utils/scrollToSection.js';
 
+function downloadFallbackCv(email) {
+  const cvText = [
+    `${RESUME_SUMMARY.fullName.toUpperCase()}`,
+    `${RESUME_SUMMARY.headline}`,
+    `Location: ${RESUME_SUMMARY.location} | Email: ${email}`,
+    '',
+    'EDUCATION',
+    `- ${RESUME_SUMMARY.education}`,
+    '',
+    'CORE TECHNICAL STACK',
+    `- ${RESUME_SUMMARY.coreSkills.join(', ')}`,
+    '',
+    'KEY HIGHLIGHTS',
+    ...RESUME_SUMMARY.highlights.map((h) => `- ${h}`),
+  ].join('\n');
+
+  const blob = new Blob([cvText], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Eyob_Molla_CV.txt';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export default function AboutSection() {
-  const prefersReducedMotion = useReducedMotion();
-
-  const gridVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: prefersReducedMotion
-        ? { duration: 0.2 }
-        : { staggerChildren: 0.1, delayChildren: 0.08 },
-    },
-  };
-
-  const cardVariants = {
-    hidden: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: prefersReducedMotion
-        ? { duration: 0.2 }
-        : { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
+  const { portfolio } = usePortfolio();
+  const aboutData = portfolio.about;
+  const resumeUrl = portfolio.resume?.url;
+  const email = portfolio.contact?.email || 'eyob.molla@example.com';
 
   return (
     <section
@@ -49,34 +57,42 @@ export default function AboutSection() {
         <div className="bg-workspace-grid mask-radial-fade absolute inset-0 opacity-45" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
+      <div className="relative z-10 mx-auto w-full max-w-4xl">
         <SectionHeader
-          eyebrow={ABOUT_DATA.eyebrow}
-          title={ABOUT_DATA.heading}
-          className="mb-12 lg:mb-14"
+          eyebrow={aboutData.eyebrow}
+          title={aboutData.heading}
+          className="mb-10 lg:mb-12"
         />
 
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <AboutNarrative
-              introduction={ABOUT_DATA.introduction}
-              additionalParagraph={ABOUT_DATA.additionalParagraph}
-              careerGoalLabel={ABOUT_DATA.careerGoalLabel}
-              careerGoal={ABOUT_DATA.careerGoal}
-            />
-          </div>
+        <AboutNarrative
+          introduction={aboutData.introduction}
+          additionalParagraph={aboutData.additionalParagraph}
+          careerGoalLabel={aboutData.careerGoalLabel}
+          careerGoal={aboutData.careerGoal}
+        />
 
-          <motion.div
-            variants={gridVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:col-span-7"
-          >
-            {ABOUT_DATA.cards.map((card) => (
-              <AboutCard key={card.id} card={card} variants={cardVariants} />
-            ))}
-          </motion.div>
+        <div className="mt-8 flex justify-center lg:justify-start">
+          {resumeUrl ? (
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download={portfolio.resume?.fileName || 'Eyob_Molla_CV.pdf'}
+              className="inline-flex items-center gap-2.5 rounded-xl border border-cyan-400/45 bg-gradient-to-r from-violet-600/80 to-cyan-500/80 px-6 py-3 font-mono text-xs font-semibold tracking-wider text-white uppercase shadow-[0_0_24px_-6px_rgba(34,211,238,0.45)] transition-all hover:from-violet-500 hover:to-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Download CV</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => downloadFallbackCv(email)}
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-cyan-400/45 bg-gradient-to-r from-violet-600/80 to-cyan-500/80 px-6 py-3 font-mono text-xs font-semibold tracking-wider text-white uppercase shadow-[0_0_24px_-6px_rgba(34,211,238,0.45)] transition-all hover:from-violet-500 hover:to-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Download CV</span>
+            </button>
+          )}
         </div>
       </div>
     </section>

@@ -29,8 +29,8 @@ export default function ProfileVisual({
       />
 
       {/* Gradient cyber-frame */}
-      <div className="relative rounded-3xl bg-gradient-to-br from-violet-500/45 via-white/10 to-cyan-400/45 p-[1px] shadow-[0_0_50px_rgba(139,92,246,0.18)]">
-        <div className="relative overflow-hidden rounded-3xl bg-[#070812]/95 backdrop-blur-xl">
+      <div className="relative rounded-3xl bg-gradient-to-br from-violet-500/45 via-[var(--border-subtle)] to-cyan-400/45 p-[1px] shadow-[0_0_50px_rgba(139,92,246,0.18)]">
+        <div className="relative overflow-hidden rounded-3xl bg-[var(--bg-surface)] backdrop-blur-xl">
           {/* Top developer window bar */}
           <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.02] px-4 py-3">
             <div className="flex items-center gap-2">
@@ -101,7 +101,7 @@ export default function ProfileVisual({
               </div>
 
               {/* Structured developer identity snippet (verified facts only) */}
-              <div className="relative z-10 rounded-2xl border border-white/10 bg-[#04050b]/90 p-3.5 font-mono text-[11px] leading-relaxed text-zinc-300 backdrop-blur-md sm:p-4 sm:text-xs">
+              <div className="relative z-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-3.5 font-mono text-[11px] leading-relaxed text-[var(--text-secondary)] backdrop-blur-md sm:p-4 sm:text-xs">
                 <div className="text-zinc-500">{'// digital workspace identity'}</div>
                 <div>
                   <span className="text-violet-400">const</span>{' '}

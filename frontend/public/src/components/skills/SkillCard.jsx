@@ -34,7 +34,7 @@ export default function SkillCard({ skill, accent = 'violet', variants }) {
       variants={variants}
       whileHover={prefersReducedMotion ? undefined : { y: -3 }}
       transition={{ type: 'spring', stiffness: 340, damping: 24 }}
-      className={`group relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-[#0b0c19]/80 px-3 py-4 text-center backdrop-blur-md transition-colors duration-300 sm:px-4 sm:py-5 ${styles.hoverBorder}`}
+      className={`group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-white/10 bg-[#0b0c19]/80 px-2.5 py-3 text-center backdrop-blur-md transition-colors duration-300 ${styles.hoverBorder}`}
     >
       <div
         aria-hidden="true"
@@ -42,14 +42,19 @@ export default function SkillCard({ skill, accent = 'violet', variants }) {
       />
 
       <div
-        className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-xl border transition-all duration-300 ${
+        className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-300 ${
           prefersReducedMotion ? '' : 'group-hover:scale-110 group-hover:-rotate-3'
         } ${styles.iconShell}`}
       >
-        <TechIcon iconKey={skill.iconKey} className="h-5 w-5" />
+        <TechIcon
+          iconKey={skill.iconKey}
+          iconUrl={skill.iconUrl}
+          name={skill.name}
+          className="h-5 w-5"
+        />
       </div>
 
-      <span className="relative z-10 text-xs font-medium tracking-wide text-zinc-200 transition-colors duration-300 group-hover:text-white sm:text-sm">
+      <span className="relative z-10 text-xs font-medium tracking-wide text-zinc-200 transition-colors duration-300 group-hover:text-white">
         {skill.name}
       </span>
     </motion.div>

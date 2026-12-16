@@ -1,29 +1,39 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import IntroBackground from '../components/ui/IntroBackground.jsx';
-import GlowButton from '../components/ui/GlowButton.jsx';
 import { useReducedMotion } from '../hooks/useReducedMotion.js';
+
+const INTRO_DURATION_MS = 2200;
 
 export default function IntroScreen({ onEnter }) {
   const [isExiting, setIsExiting] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
-  const handleEnter = useCallback(() => {
+  const handleContinue = useCallback(() => {
     if (isExiting) return;
     setIsExiting(true);
     onEnter();
   }, [isExiting, onEnter]);
 
   useEffect(() => {
+    const timer = window.setTimeout(
+      handleContinue,
+      prefersReducedMotion ? 400 : INTRO_DURATION_MS
+    );
+    return () => window.clearTimeout(timer);
+  }, [handleContinue, prefersReducedMotion]);
+
+  useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Enter' && event.target?.tagName !== 'BUTTON') {
-        handleEnter();
+      if (event.key === 'Enter' || event.key === 'Escape') {
+        handleContinue();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleEnter]);
+  }, [handleContinue]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -32,22 +42,22 @@ export default function IntroScreen({ onEnter }) {
       transition: prefersReducedMotion
         ? { duration: 0.2 }
         : {
-            staggerChildren: 0.1,
-            delayChildren: 0.12,
+            staggerChildren: 0.12,
+            delayChildren: 0.1,
           },
     },
     exit: prefersReducedMotion
       ? { opacity: 0, transition: { duration: 0.2 } }
       : {
           opacity: 0,
-          scale: 0.985,
-          y: -14,
-          transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+          scale: 0.97,
+          y: -16,
+          transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
         },
   };
 
   const itemVariants = {
-    hidden: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 },
+    hidden: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
@@ -64,35 +74,13 @@ export default function IntroScreen({ onEnter }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-5 py-12 sm:px-8"
+      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-5 py-10 sm:px-8 sm:py-12"
     >
       <IntroBackground />
 
+      <div aria-hidden="true" className="h-8" />
+
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center text-center">
-        {/* Developer workspace status badge */}
-        <motion.div
-          variants={itemVariants}
-          className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 backdrop-blur-md sm:mb-8"
-        >
-          <span className="relative flex h-2 w-2">
-            {!prefersReducedMotion && (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-            )}
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
-          </span>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-zinc-300 uppercase sm:text-xs">
-            Digital Workspace // Online
-          </span>
-        </motion.div>
-
-        {/* Main greeting */}
-        <motion.p
-          variants={itemVariants}
-          className="mb-3 font-mono text-xs font-medium tracking-[0.22em] text-cyan-300/90 uppercase sm:mb-4 sm:text-sm sm:tracking-[0.3em]"
-        >
-          WELCOME TO MY DIGITAL WORLD
-        </motion.p>
-
         {/* Name */}
         <motion.h1
           variants={itemVariants}
@@ -101,10 +89,10 @@ export default function IntroScreen({ onEnter }) {
           EYOB MOLLA
         </motion.h1>
 
-        {/* Professional title */}
+        {/* Role */}
         <motion.div
           variants={itemVariants}
-          className="mb-6 flex items-center justify-center gap-3 sm:mb-7 sm:gap-4"
+          className="flex items-center justify-center gap-3 sm:gap-4"
         >
           <span
             aria-hidden="true"
@@ -118,31 +106,21 @@ export default function IntroScreen({ onEnter }) {
             className="hidden h-px w-10 bg-gradient-to-l from-transparent to-blue-400/70 sm:block md:w-14"
           />
         </motion.div>
-
-        {/* Short introduction */}
-        <motion.p
-          variants={itemVariants}
-          className="mb-10 max-w-xl text-sm leading-relaxed text-zinc-300/90 sm:mb-12 sm:text-base md:text-lg"
-        >
-          I build modern digital experiences through creative design and technology.
-        </motion.p>
-
-        {/* Enter Portfolio CTA */}
-        <motion.div variants={itemVariants} className="mb-7 sm:mb-8">
-          <GlowButton onClick={handleEnter} disabled={isExiting}>
-            ENTER PORTFOLIO
-          </GlowButton>
-        </motion.div>
-
-        {/* Subtle animated exploration cue */}
-        <motion.div
-          variants={itemVariants}
-          className="animate-hint-float flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-zinc-400 sm:text-xs"
-        >
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-violet-400/80" />
-          <span>Click above or press Enter to explore</span>
-        </motion.div>
       </div>
+
+      {/* Small bottom Skip button */}
+      <motion.div variants={itemVariants} className="relative z-10">
+        <button
+          type="button"
+          onClick={handleContinue}
+          disabled={isExiting}
+          aria-label="Skip intro and go directly to portfolio"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] tracking-[0.14em] text-zinc-400 uppercase backdrop-blur-md transition-colors hover:border-cyan-400/45 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80 disabled:opacity-50"
+        >
+          <span>Skip</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </button>
+      </motion.div>
     </motion.section>
   );
 }

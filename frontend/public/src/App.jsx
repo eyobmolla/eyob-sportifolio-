@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import IntroScreen from './sections/IntroScreen.jsx';
-import PortfolioHome from './pages/PortfolioHome.jsx';
+
+const PortfolioHome = lazy(() => import('./pages/PortfolioHome.jsx'));
 
 export default function App() {
   const [hasEntered, setHasEntered] = useState(false);
@@ -13,7 +14,9 @@ export default function App() {
           {!hasEntered ? (
             <IntroScreen key="intro" onEnter={() => setHasEntered(true)} />
           ) : (
-            <PortfolioHome key="portfolio-home" />
+            <Suspense fallback={<div className="min-h-[100dvh] bg-[#030307]" />}>
+              <PortfolioHome key="portfolio-home" />
+            </Suspense>
           )}
         </AnimatePresence>
       </div>

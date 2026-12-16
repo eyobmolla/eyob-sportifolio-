@@ -33,7 +33,7 @@ const CATEGORY_ACCENTS = {
   },
 };
 
-export default function SkillCategoryGroup({ category }) {
+export default function SkillCategoryGroup({ category, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
   const Icon = CATEGORY_ICONS[category.icon] || LayoutGrid;
   const accent = CATEGORY_ACCENTS[category.accent] || CATEGORY_ACCENTS.violet;
@@ -75,15 +75,15 @@ export default function SkillCategoryGroup({ category }) {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.12 }}
-      className="relative h-full rounded-2xl p-[1px]"
+      className={`relative h-full rounded-2xl p-[1px] ${className}`}
     >
       <div
         aria-hidden="true"
         className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${accent.border} opacity-80`}
       />
 
-      <div className="relative flex h-full flex-col rounded-2xl bg-[#070812]/90 p-5 backdrop-blur-xl sm:p-6">
-        <div className="mb-5 flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="relative flex h-full flex-col rounded-2xl bg-[#070812]/90 p-4 backdrop-blur-xl sm:p-5">
+        <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div className="flex items-center gap-3">
             <div
               className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${accent.badge}`}
@@ -107,7 +107,7 @@ export default function SkillCategoryGroup({ category }) {
           </span>
         </div>
 
-        <div className={`grid gap-3 sm:gap-3.5 ${gridColsClass}`}>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-2.5">
           {category.skills.map((skill) => (
             <SkillCard
               key={skill.id}

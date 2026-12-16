@@ -1,14 +1,21 @@
+import { lazy, Suspense } from 'react';
+import { useDevice3DCapability } from '../../hooks/useDevice3DCapability.js';
+import CanvasErrorBoundary from '../three/CanvasErrorBoundary.jsx';
 import ParticleField from './ParticleField.jsx';
+
+const BackgroundScene3D = lazy(() => import('../three/BackgroundScene3D.jsx'));
 
 export default function AmbientBackground({
   showCorners = true,
   showParticles = true,
   className = '',
 }) {
+  const canRender3D = useDevice3DCapability();
+
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#030307] ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[var(--bg-page)] ${className}`}
     >
       {/* Ambient gradient lighting orbs */}
       <div className="animate-orb-slow absolute -top-32 left-1/4 h-[26rem] w-[26rem] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[120px] sm:h-[34rem] sm:w-[34rem]" />
@@ -18,8 +25,17 @@ export default function AmbientBackground({
       {/* Architectural grid with soft edge vignette */}
       <div className="bg-workspace-grid mask-radial-fade absolute inset-0 opacity-75" />
 
-      {/* Subtle particle network */}
-      {showParticles && <ParticleField />}
+      {/* Scroll-linked 3D particle field on capable desktop, 2D fallback otherwise */}
+      {showParticles &&
+        (canRender3D ? (
+          <CanvasErrorBoundary fallback={<ParticleField />}>
+            <Suspense fallback={<ParticleField />}>
+              <BackgroundScene3D />
+            </Suspense>
+          </CanvasErrorBoundary>
+        ) : (
+          <ParticleField />
+        ))}
 
       {/* Minimal developer-workspace corner HUD brackets */}
       {showCorners && (
@@ -32,7 +48,10 @@ export default function AmbientBackground({
       )}
 
       {/* Depth vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(3,3,7,0.85)_100%)]" />
+      <div
+        className="absolute inset-0"
+        style={{ background: 'var(--bg-vignette)' }}
+      />
     </div>
   );
 }

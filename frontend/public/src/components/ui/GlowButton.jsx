@@ -65,10 +65,10 @@ export default function GlowButton({
 
       {/* Inner glass pill surface */}
       <span
-        className={`relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full px-7 py-3.5 text-xs font-semibold tracking-[0.2em] text-white uppercase backdrop-blur-md transition-colors duration-300 sm:px-8 sm:py-4 sm:text-sm ${
+        className={`relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full px-7 py-3.5 text-xs font-semibold tracking-[0.2em] text-[var(--text-primary)] uppercase backdrop-blur-md transition-colors duration-300 sm:px-8 sm:py-4 sm:text-sm ${
           isPrimary
-            ? 'bg-[#090913]/95 group-hover:bg-[#0e0f1e]/90'
-            : 'bg-[#070811]/95 text-zinc-100 group-hover:bg-[#0d0f1d]/90'
+            ? 'bg-[var(--bg-btn-primary)]'
+            : 'bg-[var(--bg-btn-secondary)]'
         }`}
       >
         {/* Subtle hover sheen */}

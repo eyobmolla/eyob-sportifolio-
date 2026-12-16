@@ -26,15 +26,23 @@ const PREVIEW_ACCENTS = {
 };
 
 const STATUS_BADGE_STYLES = {
-  Completed: 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300',
-  'In Progress': 'border-amber-400/30 bg-amber-500/15 text-amber-200',
-  Planned: 'border-sky-400/30 bg-sky-500/15 text-sky-300',
+  Completed: 'border-emerald-400/35 bg-emerald-500/20 text-emerald-200',
+  'In Progress': 'border-amber-400/35 bg-amber-500/20 text-amber-200',
+  Concept: 'border-violet-400/35 bg-violet-500/20 text-violet-200',
+  Planned: 'border-sky-400/35 bg-sky-500/20 text-sky-200',
 };
 
 const STATUS_DOT_STYLES = {
   Completed: 'bg-emerald-400',
   'In Progress': 'bg-amber-400',
+  Concept: 'bg-violet-400',
   Planned: 'bg-sky-400',
+};
+
+const DEMO_STATUS_STYLES = {
+  'Live Demo available': 'border-cyan-400/40 bg-cyan-500/20 text-cyan-200',
+  'Walkthrough only': 'border-indigo-400/35 bg-indigo-500/20 text-indigo-200',
+  'Coming soon': 'border-white/15 bg-black/45 text-zinc-300',
 };
 
 export default function ProjectPreview({ project }) {
@@ -124,7 +132,7 @@ export default function ProjectPreview({ project }) {
       )}
 
       {/* Project status badge */}
-      <div className="absolute bottom-3 left-3 z-20">
+      <div className="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2">
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-md ${statusClass}`}
         >

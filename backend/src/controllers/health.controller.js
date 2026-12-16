@@ -1,12 +1,14 @@
 import env from '../config/env.js';
+import { getDatabaseStatus } from '../config/db.js';
 
-export function getHealth(_req, res) {
+export function getHealth(req, res) {
+  const db = getDatabaseStatus();
+
   res.status(200).json({
-    success: true,
     status: 'ok',
     service: 'eyob-portfolio-backend',
     environment: env.nodeEnv,
-    uptime: Math.floor(process.uptime()),
+    database: db,
     timestamp: new Date().toISOString(),
   });
 }

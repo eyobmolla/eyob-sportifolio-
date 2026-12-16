@@ -2,6 +2,7 @@ import { ArrowRight, Mail, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import GlowButton from '../ui/GlowButton.jsx';
 import HeroMeta from './HeroMeta.jsx';
+import TypingSubtitle from './TypingSubtitle.jsx';
 
 export default function HeroContent({
   data,
@@ -39,15 +40,13 @@ export default function HeroContent({
           aria-hidden="true"
           className="hidden h-px w-10 bg-gradient-to-r from-violet-400 to-cyan-400 sm:block"
         />
-        <h2 className="text-sm font-semibold tracking-[0.22em] text-violet-300 uppercase sm:text-base md:text-lg">
-          {data.title}
-        </h2>
+        <TypingSubtitle baseTitle={data.title} />
       </motion.div>
 
       {/* Description */}
       <motion.p
         variants={itemVariants}
-        className="mb-7 max-w-xl text-sm leading-relaxed text-zinc-300/90 sm:text-base md:text-lg"
+        className="mb-7 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base md:text-lg"
       >
         {data.description}
       </motion.p>

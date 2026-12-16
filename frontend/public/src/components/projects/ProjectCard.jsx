@@ -1,4 +1,5 @@
-import { ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { ExternalLink, Info, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import { isValidProjectUrl } from '../../data/projectsData.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
@@ -51,15 +52,42 @@ function ProjectActionLink({ href, label, icon: Icon, primary = false }) {
   );
 }
 
-export default function ProjectCard({ project, variants }) {
+export default function ProjectCard({ project, variants, onOpenDetails }) {
   const prefersReducedMotion = useReducedMotion();
   const borderAccent = CARD_ACCENTS[project.accent] || CARD_ACCENTS.violet;
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glowX: 50, glowY: 50, active: false });
+
+  const handleMouseMove = (event) => {
+    if (prefersReducedMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    setTilt({
+      rotateX: (0.5 - y) * 9,
+      rotateY: (x - 0.5) * 9,
+      glowX: x * 100,
+      glowY: y * 100,
+      active: true,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ rotateX: 0, rotateY: 0, glowX: 50, glowY: 50, active: false });
+  };
 
   return (
     <motion.article
       variants={variants}
-      whileHover={prefersReducedMotion ? undefined : { y: -5 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={
+        prefersReducedMotion
+          ? undefined
+          : {
+              transform: `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) translateY(${tilt.active ? -4 : 0}px)`,
+              transition: tilt.active ? 'transform 80ms ease-out' : 'transform 350ms ease-out',
+            }
+      }
       className="group relative flex h-full flex-col rounded-2xl p-[1px]"
     >
       {/* Gradient border shell */}
@@ -69,12 +97,50 @@ export default function ProjectCard({ project, variants }) {
       />
 
       <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-[#070812]/95 backdrop-blur-xl">
-        <ProjectPreview project={project} />
+        {/* Cursor-following spotlight glare */}
+        {!prefersReducedMotion && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+            style={{
+              opacity: tilt.active ? 1 : 0,
+              background: `radial-gradient(280px circle at ${tilt.glowX}% ${tilt.glowY}%, rgba(56, 189, 248, 0.14), rgba(139, 92, 246, 0.08) 45%, transparent 75%)`,
+            }}
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => onOpenDetails && onOpenDetails(project)}
+          aria-label={`View details for ${project.name}`}
+          className="cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80"
+        >
+          <ProjectPreview project={project} />
+        </button>
 
         <div className="flex flex-1 flex-col p-5 sm:p-6">
-          <h3 className="font-display mb-2.5 text-lg font-semibold tracking-tight text-white transition-colors duration-300 group-hover:text-cyan-200 sm:text-xl">
-            {project.name}
-          </h3>
+          <div className="mb-2.5 flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-lg font-semibold tracking-tight text-white transition-colors duration-300 group-hover:text-cyan-200 sm:text-xl">
+                {project.name}
+              </h3>
+              {project.featured && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] text-amber-200">
+                  <Star className="h-2.5 w-2.5 fill-amber-300" aria-hidden="true" />
+                  Featured
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenDetails && onOpenDetails(project)}
+              aria-label={`Open case study for ${project.name}`}
+              title="Project case study & details"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 font-mono text-[10px] text-zinc-300 transition-colors hover:border-cyan-400/50 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              <Info className="h-3 w-3" aria-hidden="true" />
+              <span>Details</span>
+            </button>
+          </div>
 
           <p className="mb-5 text-sm leading-relaxed text-zinc-300/85">
             {project.description}
