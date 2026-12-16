@@ -26,6 +26,15 @@ const adminSchema = new mongoose.Schema(
       enum: ['admin'],
       default: 'admin',
     },
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    twoFactorSecret: {
+      type: String,
+      default: null,
+      select: false,
+    },
   },
   { timestamps: true }
 );
