@@ -9,6 +9,7 @@ import ExperienceManagerPage from './pages/ExperienceManagerPage.jsx';
 import HeroEditorPage from './pages/HeroEditorPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MessagesPage from './pages/MessagesPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import ProjectsManagerPage from './pages/ProjectsManagerPage.jsx';
 import SkillsManagerPage from './pages/SkillsManagerPage.jsx';
 
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="/experience" element={<ExperienceManagerPage />} />
               <Route path="/contact" element={<ContactSettingsPage />} />
               <Route path="/messages" element={<MessagesPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
 

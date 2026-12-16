@@ -10,6 +10,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  ShieldCheck,
   Sparkles,
   Sun,
   User,
@@ -27,6 +28,7 @@ const NAV_LINKS = [
   { to: '/experience', label: 'Experience', icon: Briefcase },
   { to: '/contact', label: 'Contact & Socials', icon: Mail },
   { to: '/messages', label: 'Inbox Messages', icon: MessageSquare },
+  { to: '/profile', label: 'Profile & Security', icon: ShieldCheck },
 ];
 
 export default function AdminLayout() {

@@ -11,7 +11,9 @@ const AuthContext = createContext({
   admin: null,
   loading: true,
   isAuthenticated: false,
+  setAdmin: () => {},
   login: async () => {},
+  verifyTwoFactor: async () => {},
   logout: () => {},
 });
 
@@ -46,10 +48,24 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = async (email, password, remember = false) => {
+  const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
+    if (res.data?.requiresTwoFactor) {
+      return {
+        requiresTwoFactor: true,
+        tempToken: res.data.tempToken,
+      };
+    }
     const { token, admin: adminData } = res.data;
-    setStoredToken(token, remember);
+    setStoredToken(token);
+    setAdmin(adminData);
+    return { requiresTwoFactor: false, admin: adminData };
+  };
+
+  const verifyTwoFactor = async (tempToken, code) => {
+    const res = await api.post('/auth/login/2fa', { tempToken, code });
+    const { token, admin: adminData } = res.data;
+    setStoredToken(token);
     setAdmin(adminData);
     return adminData;
   };
@@ -58,9 +74,11 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         admin,
+        setAdmin,
         loading,
         isAuthenticated: Boolean(admin),
         login,
+        verifyTwoFactor,
         logout,
       }}
     >
