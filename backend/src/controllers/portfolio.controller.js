@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import cloudinary, { isCloudinaryConfigured } from '../config/cloudinary.js';
 import Activity from '../models/Activity.js';
 import BlogPost from '../models/BlogPost.js';
 import ContactMessage from '../models/ContactMessage.js';
@@ -274,6 +275,30 @@ export async function updateResume(req, res, next) {
 
     await content.save();
     return res.status(200).json({ message: 'Resume updated.', resume: content.resume });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function downloadResume(req, res, next) {
+  try {
+    const content = await PortfolioContent.findOne({ key: 'main' }).lean();
+    const resume = content?.resume;
+    if (!resume?.url) {
+      return res.status(404).json({ message: 'No resume uploaded.' });
+    }
+
+    if (resume.publicId && isCloudinaryConfigured()) {
+      const isPreview = req.query.preview === '1';
+      const signedUrl = cloudinary.utils.private_download_url(resume.publicId, 'pdf', {
+        resource_type: 'raw',
+        type: 'upload',
+        attachment: !isPreview,
+      });
+      return res.redirect(signedUrl);
+    }
+
+    return res.redirect(resume.url);
   } catch (error) {
     return next(error);
   }

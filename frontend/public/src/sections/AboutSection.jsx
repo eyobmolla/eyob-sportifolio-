@@ -5,6 +5,9 @@ import { usePortfolio } from '../context/PortfolioContext.jsx';
 import { RESUME_SUMMARY } from '../data/portfolioExtrasData.js';
 import { SECTION_IDS } from '../utils/scrollToSection.js';
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL?.trim() || 'http://localhost:5000/api';
+
 function downloadFallbackCv(email) {
   const cvText = [
     `${RESUME_SUMMARY.fullName.toUpperCase()}`,
@@ -35,7 +38,9 @@ function downloadFallbackCv(email) {
 export default function AboutSection() {
   const { portfolio } = usePortfolio();
   const aboutData = portfolio.about;
-  const resumeUrl = portfolio.resume?.url;
+  const resumeUrl = portfolio.resume?.url
+    ? `${API_BASE_URL}/portfolio/resume/download`
+    : null;
   const email = portfolio.contact?.email || 'eyob.molla@example.com';
 
   return (

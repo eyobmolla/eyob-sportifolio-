@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Briefcase,
   Cpu,
   FolderKanban,
   LayoutDashboard,
@@ -23,6 +24,7 @@ const NAV_LINKS = [
   { to: '/about', label: 'About Section', icon: User },
   { to: '/skills', label: 'Skills Stack', icon: Cpu },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/experience', label: 'Experience', icon: Briefcase },
   { to: '/contact', label: 'Contact & Socials', icon: Mail },
   { to: '/messages', label: 'Inbox Messages', icon: MessageSquare },
 ];

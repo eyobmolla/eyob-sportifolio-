@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Save } from 'lucide-react';
+import { ExternalLink, FileText, Loader2, Save, Trash2, Upload } from 'lucide-react';
 import StatusBanner from '../components/StatusBanner.jsx';
 import api, { extractErrorMessage } from '../services/api.js';
 
@@ -14,6 +14,8 @@ const EMPTY_ABOUT = {
 
 export default function AboutEditorPage() {
   const [form, setForm] = useState(EMPTY_ABOUT);
+  const [resume, setResume] = useState(null);
+  const [uploadingCv, setUploadingCv] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
@@ -25,6 +27,9 @@ export default function AboutEditorPage() {
       .then((res) => {
         if (!active) return;
         const about = res.data?.about;
+        if (res.data?.resume) {
+          setResume(res.data.resume);
+        }
         if (about) {
           setForm({
             heading: about.heading || 'ABOUT ME',
@@ -184,6 +189,105 @@ export default function AboutEditorPage() {
           <span>{saving ? 'Saving...' : 'Save About Changes'}</span>
         </button>
       </form>
+
+      {/* CV / Resume PDF Manager */}
+      <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-mono text-xs tracking-wider text-cyan-300 uppercase">
+              CV / Resume PDF (About Section Download Button)
+            </h2>
+            <p className="mt-1 text-xs text-zinc-400">
+              Upload a PDF resume so visitors downloading your CV from About Me get your latest file.
+            </p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-violet-400/40 bg-violet-500/15 px-4 py-2.5 font-mono text-xs font-semibold text-violet-200 uppercase hover:bg-violet-500/25">
+            {uploadingCv ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            <span>{uploadingCv ? 'Uploading PDF...' : resume?.url ? 'Replace CV PDF' : 'Upload CV PDF'}</span>
+            <input
+              type="file"
+              accept="application/pdf"
+              disabled={uploadingCv}
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setUploadingCv(true);
+                setStatus(null);
+                try {
+                  const formData = new FormData();
+                  formData.append('resume', file);
+                  const uploadRes = await api.post('/upload/resume', formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                  });
+                  const saveRes = await api.put('/portfolio/resume', {
+                    url: uploadRes.data.url,
+                    publicId: uploadRes.data.publicId,
+                    fileName: uploadRes.data.fileName,
+                  });
+                  setResume(saveRes.data.resume);
+                  setStatus({ type: 'success', message: 'CV PDF uploaded and saved.' });
+                } catch (error) {
+                  setStatus({ type: 'error', message: extractErrorMessage(error) });
+                } finally {
+                  setUploadingCv(false);
+                  e.target.value = '';
+                }
+              }}
+            />
+          </label>
+        </div>
+
+        {resume?.url ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#05050c] p-4">
+            <div className="flex items-center gap-3">
+              <FileText className="h-5 w-5 text-cyan-300" />
+              <div>
+                <p className="text-sm font-medium text-white">
+                  {resume.fileName || 'Eyob_Molla_Resume.pdf'}
+                </p>
+                {resume.uploadedAt && (
+                  <p className="font-mono text-[11px] text-zinc-500">
+                    Uploaded {new Date(resume.uploadedAt).toLocaleString()}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={`${api.defaults.baseURL}/portfolio/resume/download?preview=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs text-cyan-200 hover:bg-cyan-500/20"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Preview</span>
+              </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!window.confirm('Remove the uploaded CV PDF?')) return;
+                  try {
+                    await api.delete('/portfolio/resume');
+                    setResume(null);
+                    setStatus({ type: 'success', message: 'CV PDF removed.' });
+                  } catch (error) {
+                    setStatus({ type: 'error', message: extractErrorMessage(error) });
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 font-mono text-xs text-rose-300 hover:bg-rose-500/20"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="rounded-xl border border-white/10 bg-[#05050c] p-4 text-xs text-zinc-400">
+            No PDF uploaded yet. Public visitors will download the generated text CV summary until a PDF is uploaded.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

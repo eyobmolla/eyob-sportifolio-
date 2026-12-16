@@ -77,7 +77,12 @@ router.post('/resume', requireAuth, requireAdmin, pdfUpload.single('resume'), as
 
     const result = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        { folder: 'eyob_portfolio/resume', resource_type: 'raw', format: 'pdf' },
+        {
+          folder: 'eyob_portfolio/resume',
+          resource_type: 'raw',
+          format: 'pdf',
+          access_mode: 'public',
+        },
         (error, uploadResult) => {
           if (error) reject(error);
           else resolve(uploadResult);

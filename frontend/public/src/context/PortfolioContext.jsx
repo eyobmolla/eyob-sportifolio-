@@ -3,6 +3,7 @@ import { ABOUT_DATA } from '../data/aboutData.js';
 import { CONTACT_DATA } from '../data/contactData.js';
 import { HERO_DATA } from '../data/heroData.js';
 import { PROJECTS_DATA } from '../data/projectsData.js';
+import { EXPERIENCE_TIMELINE } from '../data/portfolioExtrasData.js';
 import { SKILLS_DATA } from '../data/skillsData.js';
 import { fetchPortfolioData } from '../services/api.js';
 
@@ -11,6 +12,8 @@ const DEFAULT_PORTFOLIO = {
   about: ABOUT_DATA,
   skills: SKILLS_DATA,
   projects: PROJECTS_DATA,
+  experiences: EXPERIENCE_TIMELINE,
+  resume: null,
   contact: CONTACT_DATA,
 };
 
@@ -53,6 +56,10 @@ export function PortfolioProvider({ children }) {
             ...PROJECTS_DATA,
             projects: Array.isArray(data.projects) ? data.projects : [],
           },
+          experiences: Array.isArray(data.experiences) && data.experiences.length > 0
+            ? data.experiences
+            : EXPERIENCE_TIMELINE,
+          resume: data.resume || null,
           contact: data.contact
             ? {
                 ...CONTACT_DATA,

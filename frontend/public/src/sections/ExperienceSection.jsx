@@ -1,6 +1,7 @@
 import { Award, GraduationCap, Rocket, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 import SectionHeader from '../components/ui/SectionHeader.jsx';
+import { usePortfolio } from '../context/PortfolioContext.jsx';
 import { EXPERIENCE_TIMELINE } from '../data/portfolioExtrasData.js';
 import { useReducedMotion } from '../hooks/useReducedMotion.js';
 
@@ -9,10 +10,22 @@ const TYPE_META = {
   Milestone: { icon: Rocket, badge: 'border-violet-400/35 bg-violet-500/15 text-violet-200' },
   Hackathon: { icon: Trophy, badge: 'border-amber-400/35 bg-amber-500/15 text-amber-200' },
   Certification: { icon: Award, badge: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200' },
+  Internship: { icon: Rocket, badge: 'border-cyan-400/35 bg-cyan-500/15 text-cyan-200' },
+  'Full-Time': { icon: Rocket, badge: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200' },
 };
 
 export default function ExperienceSection() {
   const prefersReducedMotion = useReducedMotion();
+  const { portfolio } = usePortfolio();
+  const items = (portfolio.experiences || EXPERIENCE_TIMELINE).map((item) => ({
+    id: item._id || item.id,
+    type: item.employmentType || item.type || 'Milestone',
+    period: item.period || `${item.startDate} – ${item.current ? 'Present' : item.endDate || 'Present'}`,
+    title: item.title,
+    organization: item.organization,
+    summary: item.description || item.summary || '',
+    highlights: item.responsibilities || item.highlights || [],
+  }));
 
   return (
     <section
@@ -34,7 +47,7 @@ export default function ExperienceSection() {
         />
 
         <div className="relative space-y-6 before:absolute before:left-5 before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-cyan-400/50 before:via-violet-500/40 before:to-transparent md:before:left-1/2">
-          {EXPERIENCE_TIMELINE.map((item, idx) => {
+          {items.map((item, idx) => {
             const meta = TYPE_META[item.type] || TYPE_META.Milestone;
             const Icon = meta.icon;
             const isEven = idx % 2 === 0;

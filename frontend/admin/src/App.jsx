@@ -5,6 +5,7 @@ import AdminLayout from './layouts/AdminLayout.jsx';
 import AboutEditorPage from './pages/AboutEditorPage.jsx';
 import ContactSettingsPage from './pages/ContactSettingsPage.jsx';
 import DashboardOverviewPage from './pages/DashboardOverviewPage.jsx';
+import ExperienceManagerPage from './pages/ExperienceManagerPage.jsx';
 import HeroEditorPage from './pages/HeroEditorPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MessagesPage from './pages/MessagesPage.jsx';
@@ -25,6 +26,7 @@ export default function App() {
               <Route path="/about" element={<AboutEditorPage />} />
               <Route path="/skills" element={<SkillsManagerPage />} />
               <Route path="/projects" element={<ProjectsManagerPage />} />
+              <Route path="/experience" element={<ExperienceManagerPage />} />
               <Route path="/contact" element={<ContactSettingsPage />} />
               <Route path="/messages" element={<MessagesPage />} />
             </Route>
