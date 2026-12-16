@@ -10,7 +10,7 @@ function signToken(admin) {
     throw new Error('JWT_SECRET is not configured on the server.');
   }
   return jwt.sign(
-    { sub: admin._id.toString(), email: admin.email, role: admin.role },
+    { sub: admin._id.toString(), email: admin.email, role: admin.role, purpose: 'auth' },
     env.jwtSecret,
     { expiresIn: env.jwtExpiresIn }
   );

@@ -15,6 +15,10 @@ export async function requireAuth(req, res, next) {
     }
 
     const decoded = jwt.verify(token, env.jwtSecret);
+    if (decoded.purpose && decoded.purpose !== 'auth') {
+      return res.status(401).json({ message: 'Two-factor authentication verification required.' });
+    }
+
     const admin = await Admin.findById(decoded.sub).select('-passwordHash');
     if (!admin) {
       return res.status(401).json({ message: 'Account no longer exists.' });

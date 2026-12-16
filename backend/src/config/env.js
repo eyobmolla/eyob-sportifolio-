@@ -13,7 +13,7 @@ const parseOrigins = () => {
     process.env.ADMIN_APP_URL,
     ...(process.env.CORS_ALLOWED_ORIGINS || '').split(','),
   ]
-    .map((origin) => origin?.trim())
+    .map((origin) => origin?.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   if (configured.length > 0) {

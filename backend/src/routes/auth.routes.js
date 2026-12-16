@@ -21,9 +21,9 @@ router.post('/login', authLimiter, login);
 router.post('/login/2fa', authLimiter, verifyTwoFactorLogin);
 router.get('/me', requireAuth, requireAdmin, getMe);
 router.patch('/profile', requireAuth, requireAdmin, updateProfile);
-router.patch('/password', requireAuth, requireAdmin, changePassword);
+router.patch('/password', authLimiter, requireAuth, requireAdmin, changePassword);
 router.post('/2fa/setup', requireAuth, requireAdmin, setupTwoFactor);
-router.post('/2fa/enable', requireAuth, requireAdmin, enableTwoFactor);
-router.post('/2fa/disable', requireAuth, requireAdmin, disableTwoFactor);
+router.post('/2fa/enable', authLimiter, requireAuth, requireAdmin, enableTwoFactor);
+router.post('/2fa/disable', authLimiter, requireAuth, requireAdmin, disableTwoFactor);
 
 export default router;
