@@ -495,27 +495,30 @@ function WorkstationPlatform() {
   );
 }
 
-function WorkspaceScene({ pointer }) {
+function WorkspaceScene({ pointer, isHovered }) {
   const groupRef = useRef(null);
+  const rollAngle = useRef(0);
 
   useFrame((state, delta) => {
-    const targetCamX = pointer.current.x * 0.42;
-    const targetCamY = 0.5 + pointer.current.y * 0.24;
+    const targetCamX = pointer.current.x * 0.35;
+    const targetCamY = 0.65 + pointer.current.y * 0.2;
     state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, targetCamX, delta * 3);
     state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, targetCamY, delta * 3);
-    state.camera.lookAt(0, 0.15, 0);
+    state.camera.lookAt(0, 0.05, 0);
+
+    if (!isHovered.current) {
+      // Roll continuously from right to left
+      rollAngle.current -= delta * 0.38;
+    }
 
     if (groupRef.current) {
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(
-        groupRef.current.rotation.y,
-        pointer.current.x * 0.16,
-        delta * 3
-      );
+      const targetY = rollAngle.current + (isHovered.current ? pointer.current.x * 0.22 : 0);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetY, delta * 4);
     }
   });
 
   return (
-    <group ref={groupRef} position={[0, -0.05, 0]}>
+    <group ref={groupRef} position={[0, 0.04, 0]} scale={0.84}>
       <Float speed={1.4} rotationIntensity={0.04} floatIntensity={0.1}>
         <CenterpieceLaptop />
       </Float>
@@ -546,9 +549,10 @@ function WorkspaceScene({ pointer }) {
   );
 }
 
-export default function HeroScene3D({ name = 'Eyob Molla', role = 'Full-Stack Developer', location = 'Ethiopia' }) {
+export default function HeroScene3D() {
   const containerRef = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
+  const isHovered = useRef(false);
   const inView = useInViewport(containerRef, '100px');
 
   const handlePointerMove = (event) => {
@@ -561,52 +565,37 @@ export default function HeroScene3D({ name = 'Eyob Molla', role = 'Full-Stack De
   return (
     <div
       ref={containerRef}
+      onPointerEnter={() => {
+        isHovered.current = true;
+      }}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => {
+        isHovered.current = false;
         pointer.current = { x: 0, y: 0 };
       }}
-      className="relative mx-auto w-full max-w-[340px] sm:max-w-[390px] lg:max-w-[420px]"
+      className="relative mx-auto h-[380px] w-full max-w-[440px] sm:h-[430px] lg:h-[470px] lg:max-w-none"
     >
-      <div
-        aria-hidden="true"
-        className="absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-violet-600/25 via-indigo-500/15 to-cyan-500/25 blur-2xl"
-      />
+      <Canvas
+        shadows
+        dpr={[1, 1.75]}
+        frameloop={inView ? 'always' : 'demand'}
+        camera={{ position: [0, 0.65, 6.4], fov: 44 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      >
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[4, 7, 5]} intensity={1.4} castShadow />
+        <pointLight position={[-4, 2.5, 4]} intensity={2.0} color="#22d3ee" />
+        <pointLight position={[4, 1.5, 3]} intensity={1.8} color="#8b5cf6" />
 
-      <div className="relative rounded-3xl bg-gradient-to-br from-violet-500/45 via-[var(--border-subtle)] to-cyan-400/45 p-[1px] shadow-[0_0_50px_rgba(139,92,246,0.18)]">
-        <div className="relative overflow-hidden rounded-3xl bg-[var(--bg-surface)] backdrop-blur-xl">
-          <div className="relative h-[340px] w-full sm:h-[380px]">
-            <Canvas
-              shadows
-              dpr={[1, 1.75]}
-              frameloop={inView ? 'always' : 'demand'}
-              camera={{ position: [0, 0.5, 5.25], fov: 40 }}
-              gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-            >
-              <ambientLight intensity={0.6} />
-              <directionalLight position={[4, 7, 5]} intensity={1.4} castShadow />
-              <pointLight position={[-4, 2.5, 4]} intensity={2.0} color="#22d3ee" />
-              <pointLight position={[4, 1.5, 3]} intensity={1.8} color="#8b5cf6" />
+        {/* Procedural PBR reflections without external HDRI network calls */}
+        <Environment resolution={128}>
+          <Lightformer intensity={2} position={[0, 4, 2]} scale={[6, 2, 1]} color="#22d3ee" />
+          <Lightformer intensity={1.6} position={[-4, 2, -2]} scale={[4, 4, 1]} color="#8b5cf6" />
+          <Lightformer intensity={1.2} position={[4, 1, 2]} scale={[4, 4, 1]} color="#38bdf8" />
+        </Environment>
 
-              {/* Procedural PBR reflections without external HDRI network calls */}
-              <Environment resolution={128}>
-                <Lightformer intensity={2} position={[0, 4, 2]} scale={[6, 2, 1]} color="#22d3ee" />
-                <Lightformer intensity={1.6} position={[-4, 2, -2]} scale={[4, 4, 1]} color="#8b5cf6" />
-                <Lightformer intensity={1.2} position={[4, 1, 2]} scale={[4, 4, 1]} color="#38bdf8" />
-              </Environment>
-
-              <WorkspaceScene pointer={pointer} />
-            </Canvas>
-          </div>
-
-          <div className="mx-4 mb-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-3.5 font-mono text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-cyan-300">{name}</span>
-              <span className="text-violet-300">{location}</span>
-            </div>
-            <p className="mt-1 text-[11px] text-zinc-400">{role} • MERN & 3D Web</p>
-          </div>
-        </div>
-      </div>
+        <WorkspaceScene pointer={pointer} isHovered={isHovered} />
+      </Canvas>
     </div>
   );
 }
